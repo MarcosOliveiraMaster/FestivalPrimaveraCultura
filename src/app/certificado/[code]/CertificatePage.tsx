@@ -5,6 +5,13 @@ import { certFileName, type CertTemplate } from "@/shared/certificate";
 import { CertificateView } from "@/shared/render/CertificateView";
 import { certificatePdf, downloadBlob, qrDataUrl } from "@/shared/certificatePdf";
 
+/** Domínio oficial no QR, mesmo quando a página é aberta por um link vercel.app ou www. */
+const CANONICAL = (process.env.NEXT_PUBLIC_SITE_URL || "https://festivalprimaveracultural.com.br").replace(/\/$/, "");
+function siteOrigin() {
+  const o = window.location.origin;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(o) ? o : CANONICAL;
+}
+
 export function CertificatePage({ template, values, theme, code, name }: { template: CertTemplate; values: Record<string, string>; theme: Theme; code: string; name: string }) {
   const [qr, setQr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -13,7 +20,7 @@ export function CertificatePage({ template, values, theme, code, name }: { templ
   const portrait = template.orientation === "portrait";
 
   useEffect(() => {
-    if (template.qr.enabled) qrDataUrl(`${window.location.origin}/certificado/${code}`).then(setQr, () => setQr(null));
+    if (template.qr.enabled) qrDataUrl(`${siteOrigin()}/certificado/${code}`).then(setQr, () => setQr(null));
   }, [code, template.qr.enabled]);
 
   async function download() {
